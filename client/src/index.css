@@ -1,0 +1,43 @@
+:root {
+  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  color: #342d2d;
+  background: #fbf9f6;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --color-paper: #fbf9f6;
+  --color-ink: #342d2d;
+  --color-muted: #938984;
+  --color-plum: #674b5c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #9c778a;
+  outline-offset: 3px;
+}
+
+::selection {
+  background: #e6d6d0;
+  color: #342d2d;
+}

@@ -114,6 +114,7 @@ Las solicitudes y respuestas usan JSON, salvo la subida de imágenes de prendas,
 | `GET` | `/api/health` | No | Comprueba que la API responde. |
 | `POST` | `/api/register` | No | Registra una cuenta estándar y devuelve un JWT. |
 | `POST` | `/api/login` | No | Valida credenciales y devuelve un JWT. |
+| `GET` | `/api/user` | Sí | Devuelve los datos básicos del usuario autenticado. |
 | `POST` | `/api/logout` | Sí | Invalida el JWT enviado. |
 | `DELETE` | `/api/users/{id}` | Sí, rol `admin` | Elimina una cuenta por su ID; no permite eliminar al último administrador. |
 | `GET` | `/api/categories`, `/api/categories/{id}` | Sí | Lista o consulta una categoría. |

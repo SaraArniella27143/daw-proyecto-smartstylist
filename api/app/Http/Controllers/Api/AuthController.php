@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\AuthService;
 use App\Support\ProblemDetails;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
 class AuthController extends Controller
@@ -35,6 +36,13 @@ class AuthController extends Controller
         $authService->logout();
 
         return response()->json(status: 204);
+    }
+
+    public function user(Request $request): JsonResponse
+    {
+        return response()->json([
+            'user' => $request->user()->only(['id', 'name', 'email', 'role']),
+        ]);
     }
 
     private function tokenResponse(User $user, string $token, int $status = 200): JsonResponse

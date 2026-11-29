@@ -86,6 +86,39 @@ class LoginTest extends TestCase
         );
     }
 
+    public function test_authenticated_user_endpoint_returns_public_user_data(): void
+    {
+        User::create([
+            'name' => 'Usuario de prueba',
+            'email' => 'usuario@example.test',
+            'password' => 'clave-de-prueba',
+            'role' => 'user',
+        ]);
+        $token = $this->postJson('/api/login', [
+            'email' => 'usuario@example.test',
+            'password' => 'clave-de-prueba',
+        ])->assertOk()->json('access_token');
+
+        $this->withToken($token)
+            ->getJson('/api/user')
+            ->assertOk()
+            ->assertJsonPath('user.name', 'Usuario de prueba')
+            ->assertJsonPath('user.email', 'usuario@example.test')
+            ->assertJsonPath('user.role', 'user')
+            ->assertJsonMissingPath('user.password')
+            ->assertJsonMissingPath('user.remember_token');
+    }
+
+    public function test_user_endpoint_requires_authentication(): void
+    {
+        $this->assertProblemDetails(
+            $this->getJson('/api/user'),
+            401,
+            '/api/user',
+            'La autenticación es necesaria para acceder a este recurso.',
+        );
+    }
+
     public function test_admin_can_delete_a_user(): void
     {
         User::create([

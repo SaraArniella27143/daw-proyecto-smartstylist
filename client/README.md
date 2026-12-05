@@ -61,6 +61,10 @@ URL de la API en el entorno de compilación o despliegue.
 - Cierre de sesión mediante `POST /api/logout`, desde el desplegable del avatar
   en la barra superior. El desplegable muestra el nombre del usuario y se cierra
   al pulsar fuera o presionar Escape.
+- Rutas SPA: `/login`, `/`, `/mi-armario`, `/mis-looks`, `/planificador`,
+  `/inspiracion` y `/catalogo`. El espacio privado requiere sesión; `/catalogo`
+  requiere además el rol `admin`. Las rutas desconocidas redirigen al inicio
+  (o al acceso si no hay sesión).
 
 ### Espacio personal
 
@@ -68,17 +72,20 @@ URL de la API en el entorno de compilación o despliegue.
   móvil.
 - El menú de «Catálogo» solo se muestra a usuarios cuyo rol recibido de la API
   sea `admin`.
+- «Mi armario» carga las prendas propias y permite buscarlas, filtrarlas por
+  categoría, añadirlas, editarlas y eliminarlas. El formulario usa los
+  catálogos de categorías, colores y estilos de la API y permite subir imágenes.
 - Selector de tema claro/oscuro con preferencia persistida en el navegador.
   En móvil se encuentra en la barra superior.
 - Inicio con saludo y una tarjeta de look destacado de demostración.
-- «Mi armario», «Mis looks», «Planificador», «Inspiración» y «Catálogo»
-  muestran una pantalla de «Próximamente» por ahora.
+- «Mis looks», «Planificador», «Inspiración» y «Catálogo» muestran una pantalla
+  de «Próximamente» por ahora.
 
 ## Estructura
 
 ```text
 src/
-├── App.jsx                       # Estado de sesión y selección de pantalla
+├── App.jsx                       # Rutas SPA y guards de sesión/administrador
 ├── main.jsx                      # Punto de entrada de React
 ├── index.css                     # Estilos y variables globales
 ├── pages/
@@ -90,9 +97,14 @@ src/
 │   │   ├── authToken.js          # Gestión del token
 │   │   ├── useAuthSession.js     # Restauración y estado de sesión
 │   │   └── components/           # Formulario y recuperación de sesión
-│   └── dashboard/
-│       ├── dashboardData.js      # Navegación por rol
-│       └── components/           # Layout, navegación y contenido
+│   ├── dashboard/
+│   │   ├── dashboardData.js      # Navegación por rol
+│   │   └── components/           # Layout, navegación y contenido
+│   └── wardrobe/
+│       ├── wardrobeService.js    # Prendas, imágenes y catálogos de la API
+│       ├── WardrobePage.jsx      # Listado, búsqueda, filtros y acciones
+│       ├── wardrobe.css          # Estilos adaptables del armario
+│       └── components/           # Tarjetas, formulario e imágenes
 ├── services/
 │   └── apiClient.ts              # Axios, URL base e interceptores
 └── shared/
@@ -116,6 +128,6 @@ npm run preview   # Previsualiza la compilación
   marcadores de posición.
 - «Catálogo» se muestra según el rol en la interfaz, pero esto no sustituye la
   autorización que debe aplicar la API a sus endpoints.
-- Todavía no hay enrutador SPA: una URL desconocida muestra la aplicación, pero
-  no se normaliza automáticamente a `/`.
+- Para que las rutas funcionen al abrirlas directamente en producción, el
+  servidor web debe redirigir las rutas SPA al `index.html` (fallback de SPA).
 - El despliegue del cliente está pendiente.

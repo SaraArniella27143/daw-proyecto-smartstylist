@@ -85,6 +85,7 @@
   font: inherit;
   font-size: 12px;
   text-align: left;
+  text-decoration: none;
   transition: background 150ms ease, color 150ms ease;
 }
 
@@ -491,7 +492,7 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
-  .mobile-nav button {
+  .mobile-nav a {
     display: grid;
     align-content: center;
     justify-items: center;
@@ -502,13 +503,14 @@
     cursor: pointer;
     font: inherit;
     font-size: 9px;
+    text-decoration: none;
   }
 
-  .mobile-nav button > span {
+  .mobile-nav a > span {
     font-size: 18px;
   }
 
-  .mobile-nav button.selected {
+  .mobile-nav a.selected {
     color: var(--dashboard-accent);
   }
 }

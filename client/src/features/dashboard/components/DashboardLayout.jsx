@@ -9,7 +9,6 @@ export default function DashboardLayout({
   onToggleTheme,
   navigation,
   activePage,
-  onNavigate,
   onLogout,
   loggingOut,
   logoutError,
@@ -28,8 +27,6 @@ export default function DashboardLayout({
         theme={theme}
         onToggleTheme={onToggleTheme}
         navigation={navigation}
-        activePage={activePage}
-        onNavigate={onNavigate}
       />
       <main className="dashboard-main">
         <TopBar
@@ -45,7 +42,7 @@ export default function DashboardLayout({
         {logoutError && <p className="dashboard-logout-error" role="alert">{logoutError}</p>}
         {children}
       </main>
-      <MobileNavigation navigation={navigation} activePage={activePage} onNavigate={onNavigate} />
+      <MobileNavigation navigation={navigation} />
     </div>
   );
 }

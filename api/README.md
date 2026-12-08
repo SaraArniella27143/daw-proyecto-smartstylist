@@ -447,3 +447,28 @@ php artisan db:seed                # Insertar datos iniciales/demo
 php artisan test                   # Ejecutar pruebas
 php artisan serve                  # Servidor local
 ```
+
+## Desplegar en Render con Docker
+
+La carpeta `api` incluye un `Dockerfile` para construir la API con PHP 8.3,
+Apache y PostgreSQL. Desde Render, crea un **Web Service** conectado al
+repositorio con runtime **Docker**. En este monorepo, usa `api` como directorio
+raíz y `Dockerfile` como ruta del archivo Docker.
+
+Configura estas variables en el servicio:
+
+- `APP_ENV=production`
+- `APP_DEBUG=false`
+- `APP_URL` con la URL pública del servicio
+- `APP_KEY` y `JWT_SECRET` como secretos persistentes; no los incluyas en Git
+- `DB_CONNECTION=pgsql`
+- `DB_URL` con la URL interna de la base de datos PostgreSQL de Render
+
+Ejecuta `php artisan migrate --force` como comando de pre-despliegue cuando el
+plan lo permita. El contenedor no ejecuta migraciones ni seeders al arrancar.
+Configura `/up` como health check de Render. El servidor escucha en el puerto
+indicado por `PORT` (usa `10000` si no está definido).
+
+El disco local del servicio es efímero en Render; las imágenes subidas no se
+conservan al reiniciar o volver a desplegar. Usa almacenamiento externo antes
+de depender de ellas.

@@ -1,19 +1,27 @@
+import { NavLink } from 'react-router-dom';
+import { dashboardPagePaths } from '../dashboardData';
+
 const mobileLabels = {
   'Mi armario': 'Armario',
   'Mis looks': 'Looks',
   Planificador: 'Agenda',
 };
 
-export default function MobileNavigation({ navigation, activePage, onNavigate }) {
+export default function MobileNavigation({ navigation }) {
   const mobileNavigation = navigation.filter((item) => item.label !== 'Inspiración');
   const hasCatalog = mobileNavigation.some((item) => item.label === 'Catálogo');
 
   return (
     <nav className={`mobile-nav ${hasCatalog ? 'has-catalog' : ''}`} aria-label="Menú principal">
       {mobileNavigation.map((item) => (
-        <button key={item.label} className={activePage === item.label ? 'selected' : ''} onClick={() => onNavigate(item.label)}>
+        <NavLink
+          key={item.label}
+          to={dashboardPagePaths[item.label]}
+          end={item.label === 'Inicio'}
+          className={({ isActive }) => (isActive ? 'selected' : '')}
+        >
           <span aria-hidden="true">{item.icon}</span>{mobileLabels[item.label] || item.label}
-        </button>
+        </NavLink>
       ))}
     </nav>
   );

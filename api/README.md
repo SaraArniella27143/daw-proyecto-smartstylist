@@ -460,6 +460,7 @@ Configura estas variables en el servicio:
 - `APP_ENV=production`
 - `APP_DEBUG=false`
 - `APP_URL` con la URL pública del servicio
+- `FRONTEND_URL` con el origen exacto del cliente publicado, sin ruta ni barra final
 - `APP_KEY` y `JWT_SECRET` como secretos persistentes; no los incluyas en Git
 - `DB_CONNECTION=pgsql`
 - `DB_URL` con la URL interna de la base de datos PostgreSQL de Render

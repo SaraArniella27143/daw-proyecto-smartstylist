@@ -450,7 +450,7 @@ php artisan serve                  # Servidor local
 
 ## Desplegar en Render con Docker
 
-La carpeta `api` incluye un `Dockerfile` para construir la API con PHP 8.3,
+La carpeta `api` incluye un `Dockerfile` para construir la API con PHP 8.4,
 Apache y PostgreSQL. Desde Render, crea un **Web Service** conectado al
 repositorio con runtime **Docker**. En este monorepo, usa `api` como directorio
 raíz y `Dockerfile` como ruta del archivo Docker.

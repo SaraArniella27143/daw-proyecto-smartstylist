@@ -464,10 +464,22 @@ Configura estas variables en el servicio:
 - `DB_CONNECTION=pgsql`
 - `DB_URL` con la URL interna de la base de datos PostgreSQL de Render
 
-Ejecuta `php artisan migrate --force` como comando de pre-despliegue cuando el
-plan lo permita. El contenedor no ejecuta migraciones ni seeders al arrancar.
-Configura `/up` como health check de Render. El servidor escucha en el puerto
-indicado por `PORT` (usa `10000` si no está definido).
+Antes de iniciar Apache, el contenedor ejecuta este comando en cada arranque:
+
+```sh
+php artisan migrate --seed --force
+```
+
+Las migraciones aplican solo los cambios pendientes y los seeders usan
+operaciones de inserción/actualización para conservar una sola copia de los
+datos demo. No uses `migrate:fresh` en Render: elimina todas las tablas y los
+datos de usuarios. Configura `/up` como health check de Render. El servidor
+escucha en el puerto indicado por `PORT` (usa `10000` si no está definido).
+
+Este arranque automático está pensado para el servicio demo de una instancia.
+Si escalas a varias instancias, mueve las migraciones a un comando de
+pre-despliegue y ejecuta los seeders de forma controlada para evitar que varias
+instancias los ejecuten a la vez.
 
 El disco local del servicio es efímero en Render; las imágenes subidas no se
 conservan al reiniciar o volver a desplegar. Usa almacenamiento externo antes

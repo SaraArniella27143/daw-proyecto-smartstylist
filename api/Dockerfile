@@ -24,9 +24,11 @@ RUN apt-get update \
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY docker/000-default.conf /etc/apache2/sites-available/000-default.conf
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
 RUN a2enmod rewrite \
-    && sed -i 's/^Listen 80$/Listen __PORT__/' /etc/apache2/ports.conf
+    && sed -i 's/^Listen 80$/Listen __PORT__/' /etc/apache2/ports.conf \
+    && chmod +x /usr/local/bin/entrypoint.sh
 
 WORKDIR /var/www/html
 COPY . .
@@ -48,4 +50,4 @@ RUN composer install \
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "sed -i \"s/__PORT__/${PORT:-10000}/g\" /etc/apache2/ports.conf /etc/apache2/sites-available/000-default.conf && exec apache2-foreground"]
+CMD ["/usr/local/bin/entrypoint.sh"]

@@ -1,4 +1,5 @@
 import { apiClient } from '../../services/apiClient';
+import { getApiErrorMessage } from '../../shared/apiError';
 
 async function getCollection(path) {
   const { data } = await apiClient.get(path);
@@ -63,20 +64,5 @@ export function deleteGarment(id) {
 }
 
 export function getWardrobeErrorMessage(error, action) {
-  if (!error.response) {
-    return 'No se pudo conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.';
-  }
-
-  switch (error.response.status) {
-    case 401:
-      return 'Tu sesión ha caducado. Inicia sesión de nuevo.';
-    case 403:
-      return 'No tienes permiso para realizar esta acción.';
-    case 404:
-      return 'No se encontró la prenda solicitada. Actualiza la lista e inténtalo de nuevo.';
-    case 422:
-      return 'Revisa los campos indicados en el formulario.';
-    default:
-      return `No se pudo ${action}. Inténtalo de nuevo más tarde.`;
-  }
+  return getApiErrorMessage(error, action);
 }

@@ -1,8 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getCurrentUser } from './authService';
 import { clearAuthToken, getAuthToken } from './authToken';
+import { getApiErrorMessage } from '../../shared/apiError';
+import { useToast } from '../../shared/ToastContext';
 
 export default function useAuthSession() {
+  const { notify } = useToast();
+  const expiredSessionHandled = useRef(false);
   const [user, setUser] = useState(null);
   const [checkingSession, setCheckingSession] = useState(() => Boolean(getAuthToken()));
   const [sessionError, setSessionError] = useState('');
@@ -10,15 +14,18 @@ export default function useAuthSession() {
 
   useEffect(() => {
     const handleExpiredSession = () => {
+      if (expiredSessionHandled.current) return;
+      expiredSessionHandled.current = true;
       clearAuthToken();
       setUser(null);
       setSessionError('');
       setCheckingSession(false);
+      notify('Tu sesión ha caducado. Inicia sesión de nuevo.', 'error');
     };
 
     window.addEventListener('auth:expired', handleExpiredSession);
     return () => window.removeEventListener('auth:expired', handleExpiredSession);
-  }, []);
+  }, [notify]);
 
   useEffect(() => {
     if (!getAuthToken()) {
@@ -40,7 +47,7 @@ export default function useAuthSession() {
           return;
         }
 
-        setSessionError('No se pudo comprobar tu sesión. Revisa la conexión con el servidor e inténtalo de nuevo.');
+        setSessionError(getApiErrorMessage(error, 'comprobar tu sesión'));
       })
       .finally(() => {
         if (active) setCheckingSession(false);
@@ -52,6 +59,7 @@ export default function useAuthSession() {
   }, [retryCount]);
 
   const authenticate = useCallback((authenticatedUser) => {
+    expiredSessionHandled.current = false;
     setSessionError('');
     setUser(authenticatedUser);
     setCheckingSession(false);

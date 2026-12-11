@@ -8,11 +8,11 @@ const seasonLabels = {
   year_round: 'Todo el año',
 };
 
-export default function GarmentCard({ garment, onEdit, onDelete, deleting }) {
+export default function GarmentCard({ garment, onEdit, onDelete, onImageClick, deleting }) {
   return (
     <article className="garment-card">
       <div className="garment-card-image">
-        <GarmentImage garment={garment} />
+        <GarmentImage garment={garment} onImageClick={onImageClick} />
         <span className="garment-category-tag">{garment.category?.name || 'Sin categoría'}</span>
       </div>
       <div className="garment-card-body">

@@ -58,9 +58,95 @@
   opacity: 0.7;
 }
 
+.button-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: button-spinner-spin 700ms linear infinite;
+}
+
+@keyframes button-spinner-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .primary-button span, .feature-button span {
   font-size: 16px;
   font-weight: 400;
+}
+
+.toast-viewport {
+  position: fixed;
+  z-index: 20;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  width: min(420px, calc(100vw - 32px));
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid;
+  border-radius: 8px;
+  box-shadow: 0 8px 26px rgb(34 24 30 / 16%);
+  pointer-events: auto;
+}
+
+.toast p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.toast-success {
+  border-color: #b7d7c0;
+  background: #f0f8f2;
+  color: #285d3a;
+}
+
+.toast-error {
+  border-color: #e8bcb5;
+  background: #fff1ef;
+  color: #8c302c;
+}
+
+.toast button {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.toast button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.toast button:hover {
+  background: rgb(0 0 0 / 8%);
+}
+
+.toast-viewport:empty {
+  display: none;
 }
 
 .feature-button {
@@ -76,13 +162,42 @@
   display: grid;
   min-height: 100vh;
   place-items: center;
+  align-content: center;
+  gap: 16px;
   background: var(--color-paper);
   color: var(--color-muted);
   font-family: var(--font-display);
   font-size: 19px;
 }
 
+.session-loading-spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid rgb(103 75 92 / 20%);
+  border-top-color: var(--color-plum);
+  border-radius: 50%;
+  animation: session-loading-spin 750ms linear infinite;
+}
+
+@keyframes session-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-loading-spinner,
+  .button-spinner {
+    animation: none;
+  }
+}
+
 @media (max-width: 680px) {
+  .toast-viewport {
+    top: 12px;
+    right: 12px;
+    width: calc(100vw - 24px);
+  }
 
   .feature-button {
     gap: 8px;

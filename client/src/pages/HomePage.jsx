@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { logout } from '../features/auth/authService';
 import { clearAuthToken } from '../features/auth/authToken';
@@ -7,13 +7,17 @@ import DashboardLayout from '../features/dashboard/components/DashboardLayout';
 import HomeOverview from '../features/dashboard/components/HomeOverview';
 import { dashboardPagePaths, getDashboardNavigation } from '../features/dashboard/dashboardData';
 import WardrobePage from '../features/wardrobe/WardrobePage';
+import { getApiErrorMessage } from '../shared/apiError';
+import { useToast } from '../shared/ToastContext';
 import useTheme from '../shared/hooks/useTheme';
+import OutfitsPage from '../features/outfits/OutfitsPage';
 
 export default function HomePage({ user, onLogout }) {
+  const { notify } = useToast();
+  const logoutInFlight = useRef(false);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [loggingOut, setLoggingOut] = useState(false);
-  const [logoutError, setLogoutError] = useState('');
   const { theme, toggleTheme } = useTheme();
   const navigation = getDashboardNavigation(user.role);
   const firstName = user.name.trim().split(/\s+/)[0];
@@ -26,22 +30,28 @@ export default function HomePage({ user, onLogout }) {
   };
 
   const handleLogout = async () => {
+    if (logoutInFlight.current) return;
+    logoutInFlight.current = true;
     setLoggingOut(true);
-    setLogoutError('');
+    let canEndSession = true;
 
     try {
       await logout();
     } catch (error) {
       if (error.response?.status !== 401) {
-        setLogoutError('No se pudo cerrar la sesión en el servidor. Inténtalo de nuevo.');
-        return;
+        notify(getApiErrorMessage(error, 'cerrar sesión'), 'error');
+        canEndSession = false;
       }
     } finally {
+      logoutInFlight.current = false;
       setLoggingOut(false);
     }
 
+    if (!canEndSession) return;
+
     clearAuthToken();
     onLogout();
+    notify('Has cerrado sesión correctamente.', 'success');
   };
 
   return (
@@ -53,12 +63,13 @@ export default function HomePage({ user, onLogout }) {
       activePage={activePage}
       onLogout={handleLogout}
       loggingOut={loggingOut}
-      logoutError={logoutError}
     >
       {activePage === 'Inicio'
         ? <HomeOverview firstName={firstName} onNavigate={handleNavigate} />
         : activePage === 'Mi armario'
           ? <WardrobePage />
+          : activePage === 'Mis looks'
+            ? <OutfitsPage />
           : <ComingSoon activePage={activePage} navigation={navigation} onGoHome={() => navigate('/')} />}
     </DashboardLayout>
   );

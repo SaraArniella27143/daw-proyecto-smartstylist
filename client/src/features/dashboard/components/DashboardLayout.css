@@ -4,16 +4,17 @@
   --dashboard-surface-muted: #f5f0ec;
   --dashboard-hover: #f3eeea;
   --dashboard-border: #eee9e4;
+  --dashboard-control-border: #8d817a;
   --dashboard-text: #514842;
-  --dashboard-secondary: #837a74;
-  --dashboard-muted: #a29a94;
+  --dashboard-secondary: #716761;
+  --dashboard-muted: #716761;
   --dashboard-avatar-background: #eadbd2;
   --dashboard-avatar-text: #654d51;
   --dashboard-accent: #674b5c;
-  --dashboard-accent-muted: #816a78;
-  --dashboard-new: #b1856f;
+  --dashboard-accent-muted: #725c67;
+  --dashboard-new: #79523d;
   --dashboard-topbar: rgb(255 253 250 / 75%);
-  --dashboard-switch-track: #d7ceca;
+  --dashboard-switch-track: #86747c;
   --dashboard-switch-knob: #fffdfa;
   min-height: 100vh;
   background: var(--dashboard-background);
@@ -26,6 +27,7 @@
   --dashboard-surface-muted: #342f36;
   --dashboard-hover: #413743;
   --dashboard-border: #433d45;
+  --dashboard-control-border: #8b7f89;
   --dashboard-text: #eee7e2;
   --dashboard-secondary: #c4b8b2;
   --dashboard-muted: #afa3ab;
@@ -159,17 +161,31 @@
   border-top: 1px solid var(--dashboard-border);
   background: transparent;
   color: var(--dashboard-text);
-  cursor: pointer;
   font: inherit;
   text-align: left;
-  transition: background 150ms ease, color 150ms ease;
 }
 
-.theme-toggle:hover {
+.theme-toggle-control {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  place-items: center;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.theme-toggle-control:hover {
   background: var(--dashboard-hover);
 }
 
-.theme-toggle:focus-visible {
+.theme-toggle-control:focus-visible {
   outline: 2px solid var(--dashboard-accent-muted);
   outline-offset: 3px;
 }
@@ -185,7 +201,6 @@
   position: relative;
   width: 34px;
   height: 20px;
-  margin-left: auto;
   border-radius: 999px;
   background: var(--dashboard-switch-track);
   transition: background 160ms ease;
@@ -294,6 +309,9 @@
 }
 
 .user-dropdown-logout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
   margin-top: 5px;
   padding: 10px 12px;
@@ -323,22 +341,7 @@
   opacity: 0.7;
 }
 
-.dashboard-logout-error {
-  margin: 12px clamp(28px, 5.1vw, 76px) 0;
-  padding: 10px 12px;
-  border: 1px solid #f1d1cb;
-  border-radius: 6px;
-  background: #fff2ef;
-  color: #983b31;
-  font-size: 12px;
-  line-height: 1.5;
-}
 
-.dashboard[data-theme='dark'] .dashboard-logout-error {
-  border-color: #70474a;
-  background: #462e34;
-  color: #f3c2bb;
-}
 
 .dashboard-main {
   min-height: 100vh;
@@ -366,7 +369,7 @@
 }
 
 .breadcrumb-divider {
-  color: var(--dashboard-border);
+  color: var(--dashboard-secondary);
 }
 
 .breadcrumb strong {
@@ -382,12 +385,6 @@
   gap: 17px;
 }
 
-.today-date {
-  color: var(--dashboard-secondary);
-  font-size: 11px;
-  text-transform: capitalize;
-}
-
 .topbar-avatar {
   width: 31px;
   height: 31px;
@@ -395,11 +392,6 @@
 
 .topbar-theme-toggle {
   display: none;
-}
-
-.dashboard-main > .dashboard-logout-error {
-  margin-right: clamp(19px, 5.1vw, 76px);
-  margin-left: clamp(19px, 5.1vw, 76px);
 }
 
 .mobile-nav {
@@ -438,10 +430,6 @@
     gap: 9px;
   }
 
-  .today-date {
-    font-size: 10px;
-  }
-
   .topbar-theme-toggle {
     display: flex;
     width: auto;
@@ -452,8 +440,10 @@
     border: 0;
   }
 
-  .topbar-theme-toggle:hover {
-    background: transparent;
+  .topbar-theme-toggle .theme-toggle-control {
+    width: 36px;
+    height: 36px;
+    margin-left: 0;
   }
 
   .topbar-theme-toggle .theme-toggle-icon {

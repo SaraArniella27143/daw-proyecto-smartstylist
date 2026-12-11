@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import GarmentImage from './GarmentImage';
+import useDialogFocus from '../../../shared/hooks/useDialogFocus';
 
 const seasons = [
   { value: 'spring', label: 'Primavera' },
@@ -27,13 +28,16 @@ export default function GarmentForm({
   errors,
   message,
   saving,
+  fallbackFocusRef,
   onSubmit,
   onCancel,
 }) {
+  const dialogRef = useRef(null);
   const [values, setValues] = useState(() => createInitialValues(garment));
   const [image, setImage] = useState(null);
   const [removeImage, setRemoveImage] = useState(false);
   const isEditing = Boolean(garment);
+  useDialogFocus(dialogRef, onCancel, saving, fallbackFocusRef);
 
   const updateValue = (event) => {
     setValues((current) => ({ ...current, [event.target.name]: event.target.value }));
@@ -49,10 +53,12 @@ export default function GarmentForm({
   return (
     <div className="wardrobe-modal-backdrop">
       <section
+        ref={dialogRef}
         className="wardrobe-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="garment-form-title"
+        tabIndex="-1"
       >
         <div className="wardrobe-modal-heading">
           <div>
@@ -64,7 +70,7 @@ export default function GarmentForm({
 
         {message && <p className="wardrobe-form-message" role="alert">{message}</p>}
 
-        <form className="garment-form" onSubmit={handleSubmit} noValidate>
+        <form className="garment-form" onSubmit={handleSubmit} noValidate aria-busy={saving}>
           <label className="garment-field garment-field-wide" htmlFor="garment-name">
             Nombre
             <input
@@ -74,6 +80,7 @@ export default function GarmentForm({
               onChange={updateValue}
               maxLength={120}
               required
+              data-dialog-autofocus
               aria-invalid={Boolean(fieldError('name'))}
               aria-describedby={fieldError('name') ? 'garment-name-error' : undefined}
             />
@@ -115,7 +122,9 @@ export default function GarmentForm({
           </label>
 
           <label className="garment-field" htmlFor="garment-style">
-            Estilo <span className="garment-optional">(opcional)</span>
+            <span className="garment-field-label">
+              Estilo <span className="garment-optional">(opcional)</span>
+            </span>
             <select
               id="garment-style"
               name="style_id"
@@ -168,14 +177,14 @@ export default function GarmentForm({
                 <span className="garment-field-hint">
                   {removeImage ? 'Se eliminará la imagen actual.' : 'Deja el campo vacío para conservar la imagen actual.'}
                 </span>
-                <label className="garment-remove-image">
-                  <input
-                    type="checkbox"
-                    checked={removeImage}
-                    onChange={(event) => setRemoveImage(event.target.checked)}
-                  />
-                  Eliminar imagen actual
-                </label>
+                <button
+                  className="wardrobe-secondary-button garment-remove-image-button"
+                  type="button"
+                  aria-pressed={removeImage}
+                  onClick={() => setRemoveImage((current) => !current)}
+                >
+                  {removeImage ? 'Conservar imagen actual' : 'Eliminar imagen actual'}
+                </button>
               </>
             )}
           </label>
@@ -184,7 +193,8 @@ export default function GarmentForm({
 
           <div className="garment-form-actions garment-field-wide">
             <button className="wardrobe-secondary-button" type="button" onClick={onCancel} disabled={saving}>Cancelar</button>
-            <button className="primary-button" type="submit" disabled={saving}>
+            <button className="primary-button" type="submit" disabled={saving} aria-busy={saving}>
+              {saving && <span className="button-spinner" aria-hidden="true" />}
               {saving ? 'Guardando…' : isEditing ? 'Guardar cambios' : 'Añadir prenda'}
             </button>
           </div>

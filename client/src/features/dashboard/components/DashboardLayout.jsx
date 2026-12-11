@@ -11,15 +11,9 @@ export default function DashboardLayout({
   activePage,
   onLogout,
   loggingOut,
-  logoutError,
   children,
 }) {
   const firstName = user.name.trim().split(/\s+/)[0];
-  const date = new Intl.DateTimeFormat('es-ES', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  }).format(new Date());
 
   return (
     <div className="dashboard" data-theme={theme}>
@@ -33,13 +27,11 @@ export default function DashboardLayout({
           activePage={activePage}
           firstName={firstName}
           userName={user.name}
-          date={date}
           theme={theme}
           onToggleTheme={onToggleTheme}
           onLogout={onLogout}
           loggingOut={loggingOut}
         />
-        {logoutError && <p className="dashboard-logout-error" role="alert">{logoutError}</p>}
         {children}
       </main>
       <MobileNavigation navigation={navigation} />

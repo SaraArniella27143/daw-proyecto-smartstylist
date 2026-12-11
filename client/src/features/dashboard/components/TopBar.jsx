@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import ThemeToggle from './ThemeToggle';
 
-export default function TopBar({ activePage, firstName, userName, date, theme, onToggleTheme, onLogout, loggingOut }) {
+export default function TopBar({ activePage, firstName, userName, theme, onToggleTheme, onLogout, loggingOut }) {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
   const userMenuTriggerRef = useRef(null);
@@ -37,7 +37,6 @@ export default function TopBar({ activePage, firstName, userName, date, theme, o
     <header className="topbar">
       <div className="breadcrumb"><span>MI ESPACIO</span><span className="breadcrumb-divider">/</span><strong>{activePage}</strong></div>
       <div className="topbar-right">
-        <span className="today-date">{date}</span>
         <ThemeToggle className="topbar-theme-toggle" theme={theme} onToggle={onToggleTheme} />
         <div className="topbar-user-menu" ref={userMenuRef}>
           <button
@@ -60,13 +59,12 @@ export default function TopBar({ activePage, firstName, userName, date, theme, o
               <button
                 className="user-dropdown-logout"
                 type="button"
-                onClick={() => {
-                  setIsUserMenuOpen(false);
-                  onLogout();
-                }}
+                onClick={onLogout}
                 disabled={loggingOut}
+                aria-busy={loggingOut}
               >
-                Cerrar sesión
+                {loggingOut && <span className="button-spinner" aria-hidden="true" />}
+                {loggingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}
               </button>
             </div>
           )}

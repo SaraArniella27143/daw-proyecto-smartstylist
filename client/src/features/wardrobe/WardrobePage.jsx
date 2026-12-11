@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import GarmentCard from './components/GarmentCard';
 import GarmentForm from './components/GarmentForm';
 import DeleteGarmentDialog from './components/DeleteGarmentDialog';
+import GarmentImageDialog from './components/GarmentImageDialog';
 import {
   createGarment,
   deleteGarment,
@@ -9,9 +10,15 @@ import {
   getWardrobeErrorMessage,
   updateGarment,
 } from './wardrobeService';
+import { getApiFieldErrors } from '../../shared/apiError';
+import { useToast } from '../../shared/ToastContext';
 import './wardrobe.css';
 
 export default function WardrobePage() {
+  const { notify } = useToast();
+  const saveInFlight = useRef(false);
+  const deleteInFlight = useRef(false);
+  const addButtonRef = useRef(null);
   const [garments, setGarments] = useState([]);
   const [categories, setCategories] = useState([]);
   const [colors, setColors] = useState([]);
@@ -28,8 +35,7 @@ export default function WardrobePage() {
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [pendingDeletion, setPendingDeletion] = useState(null);
-  const [feedback, setFeedback] = useState('');
-  const [actionError, setActionError] = useState('');
+  const [previewGarment, setPreviewGarment] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -76,7 +82,6 @@ export default function WardrobePage() {
     setEditingGarment(null);
     setFormErrors({});
     setFormMessage('');
-    setActionError('');
     setIsFormOpen(true);
   };
 
@@ -90,7 +95,6 @@ export default function WardrobePage() {
     setEditingGarment(garment);
     setFormErrors({});
     setFormMessage('');
-    setActionError('');
     setIsFormOpen(true);
   };
 
@@ -101,12 +105,16 @@ export default function WardrobePage() {
     setFormMessage('');
   };
 
+  const openImagePreview = (garment, imageUrl) => {
+    setPreviewGarment({ garment, imageUrl });
+  };
+
   const handleSave = async (attributes) => {
+    if (saveInFlight.current) return;
+    saveInFlight.current = true;
     setSaving(true);
     setFormErrors({});
     setFormMessage('');
-    setFeedback('');
-    setActionError('');
 
     try {
       if (editingGarment) {
@@ -114,51 +122,83 @@ export default function WardrobePage() {
         setGarments((current) => current.map((item) => (
           item.id === updatedGarment.id ? updatedGarment : item
         )));
-        setFeedback('La prenda se ha actualizado correctamente.');
+        notify('La prenda se ha actualizado correctamente.', 'success');
       } else {
         const newGarment = await createGarment(attributes);
         setGarments((current) => [newGarment, ...current]);
-        setFeedback('La prenda se ha añadido a tu armario.');
+        notify('La prenda se ha añadido a tu armario.', 'success');
       }
 
       closeForm();
     } catch (error) {
-      setFormErrors(error.response?.data?.errors || {});
-      setFormMessage(getWardrobeErrorMessage(error, 'guardar la prenda'));
+      const errorMessage = getWardrobeErrorMessage(error, 'guardar la prenda');
+      setFormErrors(getApiFieldErrors(error));
+      setFormMessage(errorMessage);
+      if (error.response?.status !== 422 && error.response?.status !== 401) {
+        notify(errorMessage, 'error');
+      }
     } finally {
+      saveInFlight.current = false;
       setSaving(false);
     }
   };
 
   const handleDelete = (garment) => {
     setPendingDeletion(garment);
-    setFeedback('');
-    setActionError('');
   };
 
   const confirmDelete = async () => {
-    if (!pendingDeletion) return;
+    if (!pendingDeletion || deleteInFlight.current) return;
+    deleteInFlight.current = true;
     const garment = pendingDeletion;
     setDeletingId(garment.id);
 
     try {
       await deleteGarment(garment.id);
       setGarments((current) => current.filter((item) => item.id !== garment.id));
-      setFeedback('La prenda se ha eliminado de tu armario.');
+      notify('La prenda se ha eliminado de tu armario.', 'success');
       setPendingDeletion(null);
     } catch (error) {
-      setActionError(getWardrobeErrorMessage(error, 'eliminar la prenda'));
-      setPendingDeletion(null);
+      if (error.response?.status !== 401) {
+        notify(getWardrobeErrorMessage(error, 'eliminar la prenda'), 'error');
+      }
     } finally {
+      deleteInFlight.current = false;
       setDeletingId(null);
     }
   };
 
   if (loading) {
     return (
-      <section className="wardrobe-state" role="status">
-        <span className="wardrobe-spinner" />
-        <p>Estamos preparando tu armario…</p>
+      <section className="dashboard-content wardrobe-content wardrobe-loading" aria-busy="true">
+        <p className="sr-only" role="status">Cargando tu armario…</p>
+        <header className="wardrobe-heading" aria-hidden="true">
+          <div className="wardrobe-skeleton-heading">
+            <span className="wardrobe-skeleton-block wardrobe-skeleton-eyebrow" />
+            <span className="wardrobe-skeleton-block wardrobe-skeleton-title" />
+            <span className="wardrobe-skeleton-block wardrobe-skeleton-description" />
+          </div>
+          <span className="wardrobe-skeleton-block wardrobe-skeleton-button" />
+        </header>
+        <div className="wardrobe-skeleton-toolbar" aria-hidden="true">
+          <span className="wardrobe-skeleton-block" />
+          <span className="wardrobe-skeleton-block" />
+        </div>
+        <div className="wardrobe-results-heading">
+          <h2>Cargando tus prendas…</h2>
+        </div>
+        <div className="garment-grid wardrobe-skeleton-grid" aria-hidden="true">
+          {Array.from({ length: 6 }, (_, index) => (
+            <div className="wardrobe-skeleton-card" key={index}>
+              <span className="wardrobe-skeleton-block wardrobe-skeleton-image" />
+              <div>
+                <span className="wardrobe-skeleton-block wardrobe-skeleton-name" />
+                <span className="wardrobe-skeleton-block wardrobe-skeleton-detail" />
+                <span className="wardrobe-skeleton-block wardrobe-skeleton-actions" />
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
     );
   }
@@ -184,13 +224,10 @@ export default function WardrobePage() {
           <h1>Mi armario<span className="welcome-dot">.</span></h1>
           <p>Organiza tus prendas y ten siempre a mano lo que te hace sentir tú.</p>
         </div>
-        <button className="primary-button wardrobe-add-button" type="button" onClick={openCreateForm}>
+        <button ref={addButtonRef} className="primary-button wardrobe-add-button" type="button" onClick={openCreateForm}>
           <span aria-hidden="true">＋</span>Añadir prenda
         </button>
       </header>
-
-      {feedback && <p className="wardrobe-feedback" role="status">{feedback}</p>}
-      {actionError && <p className="wardrobe-action-error" role="alert">{actionError}</p>}
 
       <div className="wardrobe-toolbar">
         <label className="wardrobe-search">
@@ -225,6 +262,7 @@ export default function WardrobePage() {
               garment={garment}
               onEdit={openEditForm}
               onDelete={handleDelete}
+              onImageClick={openImagePreview}
               deleting={deletingId === garment.id}
             />
           ))}
@@ -253,6 +291,7 @@ export default function WardrobePage() {
           errors={formErrors}
           message={formMessage}
           saving={saving}
+          fallbackFocusRef={addButtonRef}
           onSubmit={handleSave}
           onCancel={closeForm}
         />
@@ -261,8 +300,16 @@ export default function WardrobePage() {
         <DeleteGarmentDialog
           garment={pendingDeletion}
           deleting={deletingId === pendingDeletion.id}
+          fallbackFocusRef={addButtonRef}
           onCancel={() => setPendingDeletion(null)}
           onConfirm={confirmDelete}
+        />
+      )}
+      {previewGarment && (
+        <GarmentImageDialog
+          garment={previewGarment.garment}
+          imageUrl={previewGarment.imageUrl}
+          onClose={() => setPreviewGarment(null)}
         />
       )}
     </section>

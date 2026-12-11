@@ -12,6 +12,7 @@ import LoginPage from './pages/LoginPage';
 import SessionRecovery from './features/auth/components/SessionRecovery';
 import useAuthSession from './features/auth/useAuthSession';
 import { dashboardPagePaths } from './features/dashboard/dashboardData';
+import { ToastProvider } from './shared/components/ToastProvider';
 
 function RequireAuth({ user }) {
   const location = useLocation();
@@ -41,7 +42,12 @@ function AppRoutes() {
   const navigate = useNavigate();
 
   if (checkingSession) {
-    return <main className="session-loading">Preparando tu espacio...</main>;
+    return (
+      <main className="session-loading" role="status">
+        <span className="session-loading-spinner" aria-hidden="true" />
+        <span>Preparando tu espacio...</span>
+      </main>
+    );
   }
 
   if (sessionError) {
@@ -56,22 +62,21 @@ function AppRoutes() {
 
   const dashboard = <HomePage user={user} onLogout={endSession} />;
   const requestedPath = location.state?.from?.pathname;
+  const authPage = user
+    ? <Navigate to="/" replace />
+    : (
+      <LoginPage
+        onAuthenticated={(authenticatedUser) => {
+          authenticate(authenticatedUser);
+          navigate(requestedPath || '/', { replace: true });
+        }}
+      />
+    );
 
   return (
     <Routes>
-      <Route
-        path="/login"
-        element={user
-          ? <Navigate to="/" replace />
-          : (
-            <LoginPage
-              onAuthenticated={(authenticatedUser) => {
-                authenticate(authenticatedUser);
-                navigate(requestedPath || '/', { replace: true });
-              }}
-            />
-          )}
-      />
+      <Route path="/login" element={authPage} />
+      <Route path="/register" element={authPage} />
       <Route element={<RequireAuth user={user} />}>
         <Route path="/" element={dashboard} />
         <Route path={dashboardPagePaths['Mi armario']} element={dashboard} />
@@ -89,9 +94,11 @@ function AppRoutes() {
 
 function App() {
   return (
-    <BrowserRouter>
-      <AppRoutes />
-    </BrowserRouter>
+    <ToastProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </ToastProvider>
   );
 }
 

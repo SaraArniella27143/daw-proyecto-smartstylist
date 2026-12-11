@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getGarmentImage } from '../wardrobeService';
 
-export default function GarmentImage({ garment }) {
+export default function GarmentImage({ garment, onImageClick }) {
   const [imageState, setImageState] = useState({ key: '', url: '', failed: false });
   const imageKey = `${garment.id}:${garment.image_url || ''}:${garment.updated_at || ''}`;
 
@@ -40,16 +40,34 @@ export default function GarmentImage({ garment }) {
   const imageFailed = imageState.key === imageKey && imageState.failed;
 
   if (imageFailed) {
-    return <div className="garment-image-placeholder" aria-label="Imagen no disponible">◇</div>;
+    return <div className="garment-image-placeholder" role="img" aria-label="Imagen no disponible">◇</div>;
   }
 
   if (!currentImage) {
     return (
-      <div className="garment-image-placeholder" aria-label={garment.image_url ? 'Cargando imagen' : 'Sin imagen'}>
-        {garment.image_url ? <span className="wardrobe-spinner" /> : '◇'}
+      <div
+        className="garment-image-placeholder"
+        role={garment.image_url ? 'status' : 'img'}
+        aria-label={garment.image_url ? 'Cargando imagen' : 'Sin imagen'}
+      >
+        {garment.image_url ? <span className="wardrobe-spinner" aria-hidden="true" /> : '◇'}
       </div>
     );
   }
 
-  return <img className="garment-image" src={currentImage} alt={garment.name} />;
+  const image = <img className="garment-image" src={currentImage} alt={garment.name} />;
+
+  if (!onImageClick) return image;
+
+  return (
+    <button
+      className="garment-image-trigger"
+      type="button"
+      onClick={() => onImageClick(garment, currentImage)}
+      aria-label={`Ampliar foto de ${garment.name}`}
+      aria-haspopup="dialog"
+    >
+      {image}
+    </button>
+  );
 }

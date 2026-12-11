@@ -28,7 +28,14 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use( 
     (response) => response, 
     (error) => {
-        if (error.response?.status === 401) {
+        const requestPath = String(error.config?.url || '').split('?')[0];
+        const isPublicAuthRequest = [
+            '/api/login',
+            '/api/register',
+            '/api/logout',
+        ].some((path) => requestPath.endsWith(path));
+
+        if (error.response?.status === 401 && !isPublicAuthRequest) {
             clearAuthToken();
             window.dispatchEvent(new Event('auth:expired'));
         }

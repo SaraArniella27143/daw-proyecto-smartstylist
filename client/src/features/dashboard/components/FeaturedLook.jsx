@@ -6,7 +6,7 @@ export default function FeaturedLook({ onDiscover }) {
         <span className="feature-number">LOOK 001 — EDICIÓN DIARIA</span>
         <h2>Lo sencillo<br />también <em>es especial.</em></h2>
         <p>Prendas que ya son muy tú, combinadas de una forma nueva.</p>
-        <button className="feature-button" onClick={onDiscover}>Descubrir mi look <span>↗</span></button>
+        <button className="feature-button" type="button" onClick={onDiscover}>Descubrir mi look <span aria-hidden="true">↗</span></button>
       </div>
       <div className="look-art" aria-hidden="true">
         <div className="art-sun" />

@@ -10,6 +10,7 @@ import {
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import SessionRecovery from './features/auth/components/SessionRecovery';
+import ForbiddenPage from './features/auth/ForbiddenPage';
 import useAuthSession from './features/auth/useAuthSession';
 import { dashboardPagePaths } from './features/dashboard/dashboardData';
 import { ToastProvider } from './shared/components/ToastProvider';
@@ -22,10 +23,10 @@ function RequireAuth({ user }) {
     : <Navigate to="/login" state={{ from: location }} replace />;
 }
 
-function RequireAdmin({ user }) {
+function RequireAdmin({ user, onLogout }) {
   return user?.role === 'admin'
     ? <Outlet />
-    : <Navigate to="/" replace />;
+    : <ForbiddenPage user={user} onLogout={onLogout} />;
 }
 
 function AppRoutes() {
@@ -61,6 +62,9 @@ function AppRoutes() {
   }
 
   const dashboard = <HomePage user={user} onLogout={endSession} />;
+  const notFound = user
+    ? <HomePage user={user} onLogout={endSession} notFound />
+    : <Navigate to="/login" replace />;
   const requestedPath = location.state?.from?.pathname;
   const authPage = user
     ? <Navigate to="/" replace />
@@ -83,11 +87,11 @@ function AppRoutes() {
         <Route path={dashboardPagePaths['Mis looks']} element={dashboard} />
         <Route path={dashboardPagePaths.Planificador} element={dashboard} />
         <Route path={dashboardPagePaths.Inspiración} element={dashboard} />
-        <Route element={<RequireAdmin user={user} />}>
+        <Route element={<RequireAdmin user={user} onLogout={endSession} />}>
           <Route path={dashboardPagePaths.Catálogo} element={dashboard} />
         </Route>
       </Route>
-      <Route path="*" element={<Navigate to={user ? '/' : '/login'} replace />} />
+      <Route path="*" element={notFound} />
     </Routes>
   );
 }

@@ -1,0 +1,96 @@
+.forbidden-page {
+  display: grid;
+  min-height: calc(100vh - 72px);
+  place-items: center;
+  padding: clamp(24px, 5vw, 48px);
+  background: var(--dashboard-background);
+}
+
+.forbidden-card {
+  display: flex;
+  width: min(100%, 560px);
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(32px, 6vw, 56px);
+  border: 1px solid var(--dashboard-border);
+  border-radius: 12px;
+  background: var(--dashboard-surface);
+  box-shadow: 0 18px 48px rgb(61 45 38 / 7%);
+  text-align: center;
+}
+
+.forbidden-code {
+  color: var(--dashboard-accent);
+  font-family: var(--font-display);
+  font-size: clamp(68px, 18vw, 104px);
+  line-height: 1;
+}
+
+.forbidden-eyebrow {
+  margin-top: 20px;
+  color: var(--dashboard-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.forbidden-card h1 {
+  margin: 10px 0 8px;
+  color: var(--dashboard-text);
+  font-family: var(--font-display);
+  font-size: clamp(25px, 6vw, 34px);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.forbidden-card p {
+  margin: 0 0 22px;
+  color: var(--dashboard-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.forbidden-button {
+  display: inline-grid;
+  min-height: 42px;
+  place-items: center;
+  padding: 0 18px;
+  border: 1px solid var(--dashboard-accent);
+  border-radius: 6px;
+  background: var(--dashboard-accent);
+  color: var(--dashboard-surface);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.forbidden-button:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
+}
+
+.forbidden-button:focus-visible {
+  outline: 2px solid var(--dashboard-accent-muted);
+  outline-offset: 3px;
+}
+
+.dashboard[data-theme='dark'] .forbidden-card {
+  box-shadow: 0 18px 48px rgb(0 0 0 / 18%);
+}
+
+.dashboard[data-theme='dark'] .forbidden-button {
+  color: #302831;
+}
+
+@media (max-width: 680px) {
+  .forbidden-page {
+    min-height: calc(100vh - 126px);
+    padding: 20px;
+  }
+
+  .forbidden-card {
+    padding: 32px 20px;
+  }
+}

@@ -11,8 +11,10 @@ import { getApiErrorMessage } from '../shared/apiError';
 import { useToast } from '../shared/ToastContext';
 import useTheme from '../shared/hooks/useTheme';
 import OutfitsPage from '../features/outfits/OutfitsPage';
+import CatalogPage from '../features/catalog/CatalogPage';
+import NotFoundPage from '../features/dashboard/components/NotFoundPage';
 
-export default function HomePage({ user, onLogout }) {
+export default function HomePage({ user, onLogout, notFound = false }) {
   const { notify } = useToast();
   const logoutInFlight = useRef(false);
   const navigate = useNavigate();
@@ -22,8 +24,10 @@ export default function HomePage({ user, onLogout }) {
   const navigation = getDashboardNavigation(user.role);
   const firstName = user.name.trim().split(/\s+/)[0];
   const normalizedPathname = pathname.replace(/\/+$/, '') || '/';
-  const activePage = Object.entries(dashboardPagePaths)
-    .find(([, path]) => path === normalizedPathname)?.[0] || 'Inicio';
+  const activePage = notFound
+    ? 'Página no encontrada'
+    : Object.entries(dashboardPagePaths)
+      .find(([, path]) => path === normalizedPathname)?.[0] || 'Inicio';
 
   const handleNavigate = (page) => {
     navigate(dashboardPagePaths[page] || '/');
@@ -64,12 +68,16 @@ export default function HomePage({ user, onLogout }) {
       onLogout={handleLogout}
       loggingOut={loggingOut}
     >
-      {activePage === 'Inicio'
+      {notFound
+        ? <NotFoundPage />
+        : activePage === 'Inicio'
         ? <HomeOverview firstName={firstName} onNavigate={handleNavigate} />
         : activePage === 'Mi armario'
           ? <WardrobePage />
           : activePage === 'Mis looks'
             ? <OutfitsPage />
+            : activePage === 'Catálogo'
+              ? <CatalogPage />
           : <ComingSoon activePage={activePage} navigation={navigation} onGoHome={() => navigate('/')} />}
     </DashboardLayout>
   );

@@ -13,6 +13,8 @@ import useTheme from '../shared/hooks/useTheme';
 import OutfitsPage from '../features/outfits/OutfitsPage';
 import CatalogPage from '../features/catalog/CatalogPage';
 import NotFoundPage from '../features/dashboard/components/NotFoundPage';
+import PlannerPage from '../features/planner/PlannerPage';
+import StatisticsPage from '../features/statistics/StatisticsPage';
 
 export default function HomePage({ user, onLogout, notFound = false }) {
   const { notify } = useToast();
@@ -76,6 +78,10 @@ export default function HomePage({ user, onLogout, notFound = false }) {
           ? <WardrobePage />
           : activePage === 'Mis looks'
             ? <OutfitsPage />
+            : activePage === 'Planificador'
+              ? <PlannerPage />
+            : activePage === 'Estadísticas'
+              ? <StatisticsPage />
             : activePage === 'Catálogo'
               ? <CatalogPage />
           : <ComingSoon activePage={activePage} navigation={navigation} onGoHome={() => navigate('/')} />}

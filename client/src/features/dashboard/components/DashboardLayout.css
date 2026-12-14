@@ -482,6 +482,14 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
+  .mobile-nav.has-statistics {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .mobile-nav.has-catalog.has-statistics {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
   .mobile-nav a {
     display: grid;
     align-content: center;

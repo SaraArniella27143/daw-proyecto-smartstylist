@@ -86,6 +86,7 @@ function AppRoutes() {
         <Route path={dashboardPagePaths['Mi armario']} element={dashboard} />
         <Route path={dashboardPagePaths['Mis looks']} element={dashboard} />
         <Route path={dashboardPagePaths.Planificador} element={dashboard} />
+        <Route path={dashboardPagePaths.Estadísticas} element={dashboard} />
         <Route path={dashboardPagePaths.Inspiración} element={dashboard} />
         <Route element={<RequireAdmin user={user} onLogout={endSession} />}>
           <Route path={dashboardPagePaths.Catálogo} element={dashboard} />

@@ -166,6 +166,165 @@ class OutfitTest extends TestCase
         $this->assertDatabaseMissing('outfit_garments', ['outfit_id' => $outfitId]);
     }
 
+    public function test_user_can_create_and_update_outfit_with_garments_in_one_request(): void
+    {
+        $token = $this->tokenFor('owner@example.test');
+        $owner = User::query()->where('email', 'owner@example.test')->firstOrFail();
+        $firstGarment = $this->createGarmentFor($owner, 'Camiseta');
+        $secondGarment = $this->createGarmentFor($owner, 'Pantalón', 'Pantalones');
+
+        $created = $this->withToken($token)
+            ->postJson('/api/outfits', [
+                'name' => 'Look combinado',
+                'description' => 'Composición inicial',
+                'garments' => [[
+                    'garment_id' => $firstGarment->id,
+                    'is_primary' => true,
+                    'note' => 'Prenda principal',
+                ]],
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.name', 'Look combinado')
+            ->assertJsonPath('data.garments.0.id', $firstGarment->id)
+            ->assertJsonPath('data.garments.0.is_primary', true)
+            ->assertJsonPath('data.garments.0.note', 'Prenda principal');
+
+        $outfitId = $created->json('data.id');
+        $this->assertDatabaseHas('outfit_garments', [
+            'outfit_id' => $outfitId,
+            'garment_id' => $firstGarment->id,
+            'is_primary' => true,
+            'note' => 'Prenda principal',
+        ]);
+
+        $this->withToken($token)
+            ->putJson("/api/outfits/{$outfitId}", [
+                'name' => 'Look actualizado',
+                'description' => null,
+                'garments' => [[
+                    'garment_id' => $secondGarment->id,
+                    'is_primary' => false,
+                    'note' => 'Prenda complementaria',
+                ]],
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Look actualizado')
+            ->assertJsonPath('data.garments.0.id', $secondGarment->id)
+            ->assertJsonPath('data.garments.0.is_primary', false)
+            ->assertJsonPath('data.garments.0.note', 'Prenda complementaria');
+
+        $this->assertDatabaseMissing('outfit_garments', [
+            'outfit_id' => $outfitId,
+            'garment_id' => $firstGarment->id,
+        ]);
+        $this->assertDatabaseHas('outfit_garments', [
+            'outfit_id' => $outfitId,
+            'garment_id' => $secondGarment->id,
+            'is_primary' => false,
+            'note' => 'Prenda complementaria',
+        ]);
+
+        $this->withToken($token)
+            ->putJson("/api/outfits/{$outfitId}", [
+                'name' => 'Borrador sin prendas',
+                'garments' => [],
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.is_complete', false)
+            ->assertJsonCount(0, 'data.garments');
+
+        $this->assertDatabaseCount('outfit_garments', 0);
+    }
+
+    public function test_outfit_create_and_update_roll_back_when_garments_belong_to_another_user(): void
+    {
+        $ownerToken = $this->tokenFor('owner@example.test');
+        $owner = User::query()->where('email', 'owner@example.test')->firstOrFail();
+        $ownerGarment = $this->createGarmentFor($owner, 'Prenda propia');
+        $otherUser = User::query()->create([
+            'name' => 'Otro usuario',
+            'email' => 'other@example.test',
+            'password' => 'password',
+            'role' => 'user',
+        ]);
+        $foreignGarment = $this->createGarmentFor($otherUser, 'Prenda ajena');
+
+        $this->withToken($ownerToken)
+            ->postJson('/api/outfits', [
+                'name' => 'No debe persistir',
+                'garments' => [[
+                    'garment_id' => $foreignGarment->id,
+                    'is_primary' => true,
+                ]],
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['garments.0.garment_id']);
+
+        $this->assertDatabaseMissing('outfits', ['name' => 'No debe persistir']);
+
+        $outfit = $owner->outfits()->create(['name' => 'Original']);
+        $outfit->garments()->attach($ownerGarment->id, ['is_primary' => true]);
+
+        $this->withToken($ownerToken)
+            ->putJson("/api/outfits/{$outfit->id}", [
+                'name' => 'No debe actualizarse',
+                'garments' => [[
+                    'garment_id' => $foreignGarment->id,
+                    'is_primary' => true,
+                ]],
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['garments.0.garment_id']);
+
+        $this->assertDatabaseHas('outfits', ['id' => $outfit->id, 'name' => 'Original']);
+        $this->assertDatabaseHas('outfit_garments', [
+            'outfit_id' => $outfit->id,
+            'garment_id' => $ownerGarment->id,
+            'is_primary' => true,
+        ]);
+        $this->assertDatabaseMissing('outfit_garments', [
+            'outfit_id' => $outfit->id,
+            'garment_id' => $foreignGarment->id,
+        ]);
+    }
+
+    public function test_outfit_creation_rolls_back_when_pivot_insert_fails(): void
+    {
+        $owner = User::query()->create([
+            'name' => 'Propietario',
+            'email' => 'owner@example.test',
+            'password' => 'password',
+            'role' => 'user',
+        ]);
+        $garment = $this->createGarmentFor($owner, 'Prenda');
+
+        DB::unprepared(
+            "CREATE TRIGGER reject_outfit_garment_insert
+            BEFORE INSERT ON outfit_garments
+            WHEN NEW.garment_id = {$garment->id}
+            BEGIN
+                SELECT RAISE(ABORT, 'Forzar fallo de asociación');
+            END"
+        );
+
+        try {
+            app(OutfitService::class)->createForUser($owner, [
+                'name' => 'No debe persistir',
+                'garments' => [[
+                    'garment_id' => $garment->id,
+                    'is_primary' => true,
+                ]],
+            ]);
+        } catch (QueryException) {
+            $this->assertDatabaseMissing('outfits', ['name' => 'No debe persistir']);
+            $this->assertDatabaseMissing('outfit_garments', ['garment_id' => $garment->id]);
+
+            return;
+        }
+
+        $this->fail('Se esperaba que fallara la inserción de la relación del outfit.');
+    }
+
     public function test_outfit_endpoints_require_a_valid_jwt(): void
     {
         $this->assertProblemDetails(

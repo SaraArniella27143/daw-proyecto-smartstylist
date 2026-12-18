@@ -10,7 +10,6 @@ import {
   deleteOutfit,
   getOutfitsData,
   getOutfitsErrorMessage,
-  replaceOutfitGarments,
   updateOutfit,
 } from './outfitsService';
 import './outfits.css';
@@ -91,41 +90,18 @@ export default function OutfitsPage() {
     clearFormFeedback();
 
     const wasEditing = Boolean(editingOutfit);
-    let outfitSaved = false;
-
     try {
-      let outfit;
-      if (wasEditing) {
-        outfit = await updateOutfit(editingOutfit.id, {
-          name: attributes.name,
-          description: attributes.description,
-        });
-        outfitSaved = true;
-        setOutfits((current) => current.map((item) => (
-          item.id === outfit.id ? outfit : item
-        )));
-      } else {
-        outfit = await createOutfit({
-          name: attributes.name,
-          description: attributes.description,
-        });
-        outfitSaved = true;
-        setEditingOutfit(outfit);
-        setOutfits((current) => [outfit, ...current]);
-      }
+      const savedOutfit = wasEditing
+        ? await updateOutfit(editingOutfit.id, attributes)
+        : await createOutfit(attributes);
 
-      const savedOutfit = await replaceOutfitGarments(outfit.id, attributes.garments);
-      setOutfits((current) => current.map((item) => (
-        item.id === savedOutfit.id ? savedOutfit : item
-      )));
+      setOutfits((current) => wasEditing
+        ? current.map((item) => (item.id === savedOutfit.id ? savedOutfit : item))
+        : [savedOutfit, ...current]);
       notify(wasEditing ? 'El look se ha actualizado correctamente.' : 'El look se ha creado correctamente.', 'success');
       closeForm();
     } catch (error) {
-      const message = outfitSaved
-        ? wasEditing
-          ? 'Los datos del look se guardaron, pero no se pudo actualizar su composición. Vuelve a intentarlo.'
-          : 'El look se creó, pero no se pudo guardar su composición. Vuelve a intentarlo sin crear otro look.'
-        : getOutfitsErrorMessage(error, wasEditing ? 'guardar el look' : 'crear el look');
+      const message = getOutfitsErrorMessage(error, wasEditing ? 'guardar el look' : 'crear el look');
       setFormErrors(getApiFieldErrors(error));
       setFormMessage(message);
       if (error.response?.status !== 422 && error.response?.status !== 401) {

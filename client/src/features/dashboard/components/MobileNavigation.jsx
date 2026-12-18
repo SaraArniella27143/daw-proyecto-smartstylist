@@ -5,14 +5,19 @@ const mobileLabels = {
   'Mi armario': 'Armario',
   'Mis looks': 'Looks',
   Planificador: 'Agenda',
+  Estadísticas: 'Stats',
 };
 
 export default function MobileNavigation({ navigation }) {
   const mobileNavigation = navigation.filter((item) => item.label !== 'Inspiración');
   const hasCatalog = mobileNavigation.some((item) => item.label === 'Catálogo');
+  const hasStatistics = mobileNavigation.some((item) => item.label === 'Estadísticas');
 
   return (
-    <nav className={`mobile-nav ${hasCatalog ? 'has-catalog' : ''}`} aria-label="Menú principal">
+    <nav
+      className={`mobile-nav ${hasCatalog ? 'has-catalog' : ''} ${hasStatistics ? 'has-statistics' : ''}`}
+      aria-label="Menú principal"
+    >
       {mobileNavigation.map((item) => (
         <NavLink
           key={item.label}

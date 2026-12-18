@@ -62,9 +62,9 @@ URL de la API en el entorno de compilación o despliegue.
   en la barra superior. El desplegable muestra el nombre del usuario y se cierra
   al pulsar fuera o presionar Escape.
 - Rutas SPA: `/login`, `/`, `/mi-armario`, `/mis-looks`, `/planificador`,
-  `/inspiracion` y `/catalogo`. El espacio privado requiere sesión; `/catalogo`
-  requiere además el rol `admin`. Las rutas desconocidas redirigen al inicio
-  (o al acceso si no hay sesión).
+  `/estadisticas`, `/inspiracion` y `/catalogo`. El espacio privado requiere
+  sesión; `/catalogo` requiere además el rol `admin`. Las rutas desconocidas
+  redirigen al inicio (o al acceso si no hay sesión).
 
 ### Espacio personal
 
@@ -77,9 +77,14 @@ URL de la API en el entorno de compilación o despliegue.
   catálogos de categorías, colores y estilos de la API y permite subir imágenes.
 - Selector de tema claro/oscuro con preferencia persistida en el navegador.
   En móvil se encuentra en la barra superior.
-- Inicio con saludo y una tarjeta de look destacado de demostración.
-- «Mis looks», «Planificador», «Inspiración» y «Catálogo» muestran una pantalla
-  de «Próximamente» por ahora.
+- Inicio con saludo y un panel del look planificado para hoy, con acceso al
+  planificador cuando aún no hay uno reservado.
+- «Mis looks» permite crear, editar y eliminar combinaciones de prendas.
+- «Planificador» permite filtrar por fechas y consultar, crear, editar y
+  eliminar planificaciones de looks completos.
+- «Estadísticas» cuenta las planificaciones de hoy y anteriores para resumir
+  las prendas y combinaciones más frecuentes; las futuras no se contabilizan.
+- «Inspiración» y «Catálogo» muestran una pantalla de «Próximamente» por ahora.
 
 ## Estructura
 
@@ -100,6 +105,15 @@ src/
 │   ├── dashboard/
 │   │   ├── dashboardData.js      # Navegación por rol
 │   │   └── components/           # Layout, navegación y contenido
+│   ├── statistics/
+│   │   ├── statisticsService.js # Estadísticas desde planes hasta hoy
+│   │   ├── StatisticsPage.jsx   # Resumen de uso de prendas y looks
+│   │   └── statistics.css       # Estilos adaptables de estadísticas
+│   ├── planner/
+│   │   ├── plannerService.js     # Planificaciones y looks planificables
+│   │   ├── PlannerPage.jsx       # Filtros y gestión del planificador
+│   │   ├── planner.css           # Estilos adaptables del planificador
+│   │   └── components/           # Formularios, detalles y confirmación
 │   └── wardrobe/
 │       ├── wardrobeService.js    # Prendas, imágenes y catálogos de la API
 │       ├── WardrobePage.jsx      # Listado, búsqueda, filtros y acciones

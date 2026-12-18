@@ -3,6 +3,7 @@ export const dashboardNavigation = [
   { label: 'Mi armario', icon: '▤' },
   { label: 'Mis looks', icon: '✳' },
   { label: 'Planificador', icon: '▦' },
+  { label: 'Estadísticas', icon: '▥' },
   { label: 'Inspiración', icon: '✧' },
 ];
 
@@ -11,6 +12,7 @@ export const dashboardPagePaths = {
   'Mi armario': '/mi-armario',
   'Mis looks': '/mis-looks',
   Planificador: '/planificador',
+  Estadísticas: '/estadisticas',
   Inspiración: '/inspiracion',
   Catálogo: '/catalogo',
 };

@@ -165,7 +165,6 @@
 
 .auth-switch button:disabled {
   cursor: wait;
-  opacity: 0.7;
 }
 
 .auth-form {

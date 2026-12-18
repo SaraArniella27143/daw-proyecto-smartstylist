@@ -329,7 +329,6 @@
 
 .outfit-close-button:disabled {
   cursor: wait;
-  opacity: 0.6;
 }
 
 .outfit-form-message {
@@ -591,7 +590,6 @@
 
 .outfit-danger-button:disabled {
   cursor: wait;
-  opacity: 0.7;
 }
 
 .outfit-danger-button:focus-visible {

@@ -37,7 +37,7 @@
   --dashboard-accent-muted: #d1b3c5;
   --dashboard-new: #dbb28f;
   --dashboard-topbar: rgb(42 38 45 / 94%);
-  --dashboard-switch-track: #795b76;
+  --dashboard-switch-track: #92738d;
   --dashboard-switch-knob: #fffdfa;
   --color-ink: #f2e9e5;
   --color-muted: #b8adb2;
@@ -338,7 +338,6 @@
 
 .user-dropdown-logout:disabled {
   cursor: wait;
-  opacity: 0.7;
 }
 
 
@@ -486,8 +485,16 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
+  .mobile-nav.has-inspiration {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
   .mobile-nav.has-catalog.has-statistics {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .mobile-nav.has-catalog.has-statistics.has-inspiration {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 
   .mobile-nav a {

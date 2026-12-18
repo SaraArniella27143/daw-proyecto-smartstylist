@@ -1,0 +1,365 @@
+.inspiration-content {
+  padding-top: 37px;
+}
+
+.inspiration-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.inspiration-heading h1 {
+  margin: 9px 0 6px;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: clamp(36px, 4vw, 49px);
+  font-weight: 400;
+  letter-spacing: -1.8px;
+  line-height: 1.12;
+}
+
+.inspiration-heading p {
+  margin: 0;
+  color: var(--dashboard-secondary);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.inspiration-heading-mark,
+.inspiration-state-mark {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--dashboard-surface-muted);
+  color: var(--dashboard-accent-muted);
+  font-family: var(--font-display);
+  font-size: 29px;
+}
+
+.inspiration-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(110px, 0.6fr) auto;
+  align-items: end;
+  gap: 13px;
+  margin-bottom: 28px;
+  padding: 18px;
+  border: 1px solid var(--dashboard-border);
+  border-radius: 8px;
+  background: var(--dashboard-surface);
+}
+
+.inspiration-field {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+  color: var(--dashboard-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.inspiration-field-label {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.inspiration-field-label > span:not(.inspiration-field-hint) {
+  color: var(--dashboard-secondary);
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.inspiration-field select,
+.inspiration-field input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--dashboard-control-border);
+  border-radius: 5px;
+  background: var(--dashboard-background);
+  color: var(--dashboard-text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.inspiration-field select:focus-visible,
+.inspiration-field input:focus-visible {
+  outline: 2px solid var(--dashboard-accent-muted);
+  outline-offset: 2px;
+}
+
+.inspiration-field [aria-invalid='true'] {
+  border-color: #a13e35;
+}
+
+.dashboard[data-theme='dark'] .inspiration-field [aria-invalid='true'] {
+  border-color: #f3c2bb;
+}
+
+.inspiration-field-hint,
+.inspiration-field-error {
+  color: var(--dashboard-secondary);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.inspiration-field-error {
+  color: #a13e35;
+}
+
+.dashboard[data-theme='dark'] .inspiration-field-error {
+  color: #f3c2bb;
+}
+
+.inspiration-filter-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.inspiration-filter-actions .primary-button {
+  min-height: 40px;
+  padding: 0 14px;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.inspiration-filter-actions .primary-button:focus-visible,
+.inspiration-page-state .primary-button:focus-visible {
+  outline: 2px solid var(--dashboard-accent-muted);
+  outline-offset: 3px;
+}
+
+.inspiration-results-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.inspiration-results-heading h2 {
+  margin: 0;
+  color: var(--dashboard-text);
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 500;
+}
+
+.inspiration-results-heading > span {
+  color: var(--dashboard-muted);
+  font-size: 10px;
+}
+
+.inspiration-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.inspiration-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--dashboard-border);
+  border-radius: 8px;
+  background: var(--dashboard-surface);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.inspiration-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgb(34 24 30 / 8%);
+}
+
+.inspiration-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--dashboard-border);
+}
+
+.inspiration-card-label {
+  color: var(--dashboard-muted);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.inspiration-card-heading h2 {
+  margin: 6px 0 0;
+  color: var(--dashboard-text);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.inspiration-card-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--dashboard-surface-muted);
+  color: var(--dashboard-accent-muted);
+  font-size: 19px;
+}
+
+.inspiration-garment-list {
+  display: grid;
+  gap: 8px;
+  margin: 13px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inspiration-garment-list li {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: 5px;
+  background: var(--dashboard-surface-muted);
+}
+
+.inspiration-garment-list li > div {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.inspiration-garment-list strong {
+  overflow-wrap: anywhere;
+  color: var(--dashboard-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.inspiration-garment-list li div > span,
+.inspiration-garment-list li p {
+  margin: 0;
+  color: var(--dashboard-secondary);
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.inspiration-primary-label {
+  flex: 0 0 auto;
+  color: var(--dashboard-accent-muted);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.inspiration-page-state,
+.inspiration-loading {
+  display: flex;
+  min-height: 280px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 18px;
+  border: 1px solid var(--dashboard-border);
+  border-radius: 8px;
+  background: var(--dashboard-surface);
+  text-align: center;
+}
+
+.inspiration-page-state .inspiration-state-mark,
+.inspiration-loading .inspiration-state-mark {
+  margin-bottom: 12px;
+}
+
+.inspiration-page-state h2 {
+  margin: 0 0 7px;
+  color: var(--dashboard-text);
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 500;
+}
+
+.inspiration-page-state p,
+.inspiration-loading p {
+  max-width: 420px;
+  margin: 0;
+  color: var(--dashboard-secondary);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.inspiration-page-state [role='alert'] {
+  color: #a13e35;
+}
+
+.dashboard[data-theme='dark'] .inspiration-page-state [role='alert'] {
+  color: #f3c2bb;
+}
+
+.inspiration-page-state .primary-button {
+  margin-top: 16px;
+  padding: 0 15px;
+}
+
+.inspiration-loading .inspiration-state-mark {
+  animation: inspiration-pulse 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes inspiration-pulse {
+  to {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+}
+
+@media (max-width: 1000px) {
+  .inspiration-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inspiration-filter-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 680px) {
+  .inspiration-content {
+    padding-top: 28px;
+  }
+
+  .inspiration-heading-mark {
+    width: 40px;
+    height: 40px;
+    font-size: 23px;
+  }
+
+  .inspiration-filters,
+  .inspiration-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .inspiration-filter-actions {
+    grid-column: auto;
+  }
+
+  .inspiration-filter-actions .primary-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inspiration-card,
+  .inspiration-loading .inspiration-state-mark {
+    animation: none;
+    transition: none;
+  }
+}

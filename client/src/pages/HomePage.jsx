@@ -9,7 +9,6 @@ import { dashboardPagePaths, getDashboardNavigation } from '../features/dashboar
 import WardrobePage from '../features/wardrobe/WardrobePage';
 import { getApiErrorMessage } from '../shared/apiError';
 import { useToast } from '../shared/ToastContext';
-import useTheme from '../shared/hooks/useTheme';
 import OutfitsPage from '../features/outfits/OutfitsPage';
 import CatalogPage from '../features/catalog/CatalogPage';
 import InspirationPage from '../features/inspiration/InspirationPage';
@@ -17,13 +16,12 @@ import NotFoundPage from '../features/dashboard/components/NotFoundPage';
 import PlannerPage from '../features/planner/PlannerPage';
 import StatisticsPage from '../features/statistics/StatisticsPage';
 
-export default function HomePage({ user, onLogout, notFound = false }) {
+export default function HomePage({ user, onLogout, theme, toggleTheme, notFound = false }) {
   const { notify } = useToast();
   const logoutInFlight = useRef(false);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [loggingOut, setLoggingOut] = useState(false);
-  const { theme, toggleTheme } = useTheme();
   const navigation = getDashboardNavigation(user.role);
   const firstName = user.name.trim().split(/\s+/)[0];
   const normalizedPathname = pathname.replace(/\/+$/, '') || '/';

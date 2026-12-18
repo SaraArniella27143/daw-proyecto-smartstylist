@@ -26,24 +26,44 @@ class OutfitService
     }
 
     /**
-     * @param  array{name: string, description?: string|null}  $attributes
+     * @param  array{name: string, description?: string|null, garments?: list<array{garment_id: int, is_primary: bool, note?: string|null}>}  $attributes
      */
     public function createForUser(User $user, array $attributes): Outfit
     {
-        $outfit = $user->outfits()->create($attributes);
+        $shouldSyncGarments = array_key_exists('garments', $attributes);
+        $garments = $attributes['garments'] ?? [];
+        unset($attributes['garments']);
 
-        return $outfit->load(['garments.category', 'garments.color', 'garments.style']);
+        return DB::transaction(function () use ($user, $attributes, $garments, $shouldSyncGarments): Outfit {
+            $outfit = $user->outfits()->create($attributes);
+
+            if ($shouldSyncGarments) {
+                $this->syncGarments($user, $outfit, $garments);
+            }
+
+            return $outfit->load(['garments.category', 'garments.color', 'garments.style']);
+        });
     }
 
     /**
-     * @param  array{name?: string, description?: string|null}  $attributes
+     * @param  array{name?: string, description?: string|null, garments?: list<array{garment_id: int, is_primary: bool, note?: string|null}>}  $attributes
      */
     public function updateForUser(User $user, int $id, array $attributes): Outfit
     {
-        $outfit = $user->outfits()->findOrFail($id);
-        $outfit->update($attributes);
+        $shouldSyncGarments = array_key_exists('garments', $attributes);
+        $garments = $attributes['garments'] ?? [];
+        unset($attributes['garments']);
 
-        return $outfit->refresh()->load(['garments.category', 'garments.color', 'garments.style']);
+        return DB::transaction(function () use ($user, $id, $attributes, $garments, $shouldSyncGarments): Outfit {
+            $outfit = $user->outfits()->lockForUpdate()->findOrFail($id);
+            $outfit->update($attributes);
+
+            if ($shouldSyncGarments) {
+                $this->syncGarments($user, $outfit, $garments);
+            }
+
+            return $outfit->refresh()->load(['garments.category', 'garments.color', 'garments.style']);
+        });
     }
 
     public function deleteForUser(User $user, int $id): void
@@ -58,36 +78,44 @@ class OutfitService
     {
         return DB::transaction(function () use ($user, $id, $garments): Outfit {
             $outfit = $user->outfits()->lockForUpdate()->findOrFail($id);
-            $garmentIds = array_column($garments, 'garment_id');
-            $ownedGarmentIds = $user->garments()
-                ->whereIn('id', $garmentIds)
-                ->pluck('id')
-                ->map(fn ($garmentId): int => (int) $garmentId)
-                ->all();
-            $errors = [];
-
-            foreach ($garments as $index => $garment) {
-                if (! in_array((int) $garment['garment_id'], $ownedGarmentIds, true)) {
-                    $errors["garments.{$index}.garment_id"] = 'Todas las prendas deben pertenecer al usuario autenticado.';
-                }
-            }
-
-            if ($errors !== []) {
-                throw ValidationException::withMessages($errors);
-            }
-
-            $syncData = [];
-
-            foreach ($garments as $garment) {
-                $syncData[$garment['garment_id']] = [
-                    'is_primary' => $garment['is_primary'],
-                    'note' => $garment['note'] ?? null,
-                ];
-            }
-
-            $outfit->garments()->sync($syncData);
+            $this->syncGarments($user, $outfit, $garments);
 
             return $outfit->load(['garments.category', 'garments.color', 'garments.style']);
         });
+    }
+
+    /**
+     * @param  list<array{garment_id: int, is_primary: bool, note?: string|null}>  $garments
+     */
+    private function syncGarments(User $user, Outfit $outfit, array $garments): void
+    {
+        $garmentIds = array_column($garments, 'garment_id');
+        $ownedGarmentIds = $user->garments()
+            ->whereIn('id', $garmentIds)
+            ->pluck('id')
+            ->map(fn ($garmentId): int => (int) $garmentId)
+            ->all();
+        $errors = [];
+
+        foreach ($garments as $index => $garment) {
+            if (! in_array((int) $garment['garment_id'], $ownedGarmentIds, true)) {
+                $errors["garments.{$index}.garment_id"] = 'Todas las prendas deben pertenecer al usuario autenticado.';
+            }
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        $syncData = [];
+
+        foreach ($garments as $garment) {
+            $syncData[$garment['garment_id']] = [
+                'is_primary' => $garment['is_primary'],
+                'note' => $garment['note'] ?? null,
+            ];
+        }
+
+        $outfit->garments()->sync($syncData);
     }
 }

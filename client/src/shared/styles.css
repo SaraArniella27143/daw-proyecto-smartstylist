@@ -158,22 +158,33 @@
 }
 
 .session-loading {
+  --session-background: var(--color-paper);
+  --session-foreground: var(--color-muted);
+  --session-spinner-track: rgb(103 75 92 / 20%);
+  --session-spinner-active: var(--color-plum);
   display: grid;
   min-height: 100vh;
   place-items: center;
   align-content: center;
   gap: 16px;
-  background: var(--color-paper);
-  color: var(--color-muted);
+  background: var(--session-background);
+  color: var(--session-foreground);
   font-family: var(--font-display);
   font-size: 19px;
+}
+
+.session-loading[data-theme='dark'] {
+  --session-background: #211e23;
+  --session-foreground: #c4b8b2;
+  --session-spinner-track: rgb(209 179 197 / 20%);
+  --session-spinner-active: #d1b3c5;
 }
 
 .session-loading-spinner {
   width: 30px;
   height: 30px;
-  border: 3px solid rgb(103 75 92 / 20%);
-  border-top-color: var(--color-plum);
+  border: 3px solid var(--session-spinner-track);
+  border-top-color: var(--session-spinner-active);
   border-radius: 50%;
   animation: session-loading-spin 750ms linear infinite;
 }

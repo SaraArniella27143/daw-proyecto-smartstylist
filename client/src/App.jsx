@@ -14,6 +14,7 @@ import ForbiddenPage from './features/auth/ForbiddenPage';
 import useAuthSession from './features/auth/useAuthSession';
 import { dashboardPagePaths } from './features/dashboard/dashboardData';
 import { ToastProvider } from './shared/components/ToastProvider';
+import useTheme from './shared/hooks/useTheme';
 
 function RequireAuth({ user }) {
   const location = useLocation();
@@ -39,12 +40,13 @@ function AppRoutes() {
     continueWithoutSession,
     endSession,
   } = useAuthSession();
+  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
 
   if (checkingSession) {
     return (
-      <main className="session-loading" role="status">
+      <main className="session-loading" data-theme={theme} role="status">
         <span className="session-loading-spinner" aria-hidden="true" />
         <span>Preparando tu espacio...</span>
       </main>
@@ -61,9 +63,24 @@ function AppRoutes() {
     );
   }
 
-  const dashboard = <HomePage user={user} onLogout={endSession} />;
+  const dashboard = (
+    <HomePage
+      user={user}
+      onLogout={endSession}
+      theme={theme}
+      toggleTheme={toggleTheme}
+    />
+  );
   const notFound = user
-    ? <HomePage user={user} onLogout={endSession} notFound />
+    ? (
+      <HomePage
+        user={user}
+        onLogout={endSession}
+        theme={theme}
+        toggleTheme={toggleTheme}
+        notFound
+      />
+    )
     : <Navigate to="/login" replace />;
   const requestedPath = location.state?.from?.pathname;
   const authPage = user

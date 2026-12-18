@@ -25,11 +25,6 @@ export async function updateOutfit(id, attributes) {
   return data.data;
 }
 
-export async function replaceOutfitGarments(id, garments) {
-  const { data } = await apiClient.put(`/api/outfits/${id}/garments`, { garments });
-  return data.data;
-}
-
 export function deleteOutfit(id) {
   return apiClient.delete(`/api/outfits/${id}`);
 }

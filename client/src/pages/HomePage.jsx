@@ -12,6 +12,7 @@ import { useToast } from '../shared/ToastContext';
 import useTheme from '../shared/hooks/useTheme';
 import OutfitsPage from '../features/outfits/OutfitsPage';
 import CatalogPage from '../features/catalog/CatalogPage';
+import InspirationPage from '../features/inspiration/InspirationPage';
 import NotFoundPage from '../features/dashboard/components/NotFoundPage';
 import PlannerPage from '../features/planner/PlannerPage';
 import StatisticsPage from '../features/statistics/StatisticsPage';
@@ -84,6 +85,8 @@ export default function HomePage({ user, onLogout, notFound = false }) {
               ? <StatisticsPage />
             : activePage === 'Catálogo'
               ? <CatalogPage />
+            : activePage === 'Inspiración'
+              ? <InspirationPage />
           : <ComingSoon activePage={activePage} navigation={navigation} onGoHome={() => navigate('/')} />}
     </DashboardLayout>
   );

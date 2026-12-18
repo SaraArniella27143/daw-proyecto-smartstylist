@@ -377,7 +377,6 @@
 
 .garment-card-actions button:disabled {
   cursor: wait;
-  opacity: 0.6;
 }
 
 .garment-card-actions .garment-delete-button {
@@ -523,7 +522,6 @@
 
 .wardrobe-close-button:disabled {
   cursor: wait;
-  opacity: 0.6;
 }
 
 .wardrobe-form-message {
@@ -747,7 +745,6 @@
 
 .wardrobe-secondary-button:disabled {
   cursor: wait;
-  opacity: 0.6;
 }
 
 .wardrobe-confirm-dialog {
@@ -833,7 +830,6 @@
 
 .wardrobe-danger-button:disabled {
   cursor: wait;
-  opacity: 0.7;
 }
 
 .dashboard[data-theme='dark'] .wardrobe-danger-button {

@@ -54,4 +54,11 @@ class AuthController extends Controller
             'user' => $user->only(['id', 'name', 'email', 'role']),
         ], $status);
     }
+
+    public function refresh(AuthService $authService): JsonResponse
+    {
+        $result = $authService->refresh();
+        return $this->tokenResponse($result['user'], $result['token']);
+    }
+
 }

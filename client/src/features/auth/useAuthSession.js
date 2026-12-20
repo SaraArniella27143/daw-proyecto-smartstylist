@@ -36,14 +36,26 @@ export default function useAuthSession() {
 
     getCurrentUser()
       .then((currentUser) => {
-        if (active) setUser(currentUser);
+        if (active) {
+          expiredSessionHandled.current = false;
+          setSessionError('');
+          setUser(currentUser);
+        }
       })
       .catch((error) => {
         if (!active) return;
 
-        if (error.response?.status === 401) {
+        const status = error.response?.status;
+        const requestUrl = String(error.config?.url || '').split('?')[0];
+        const isExpiredOrRefreshFailed =
+          status === 401 ||
+          requestUrl.endsWith('/refresh') ||
+          expiredSessionHandled.current;
+
+        if (isExpiredOrRefreshFailed) {
           clearAuthToken();
           setUser(null);
+          setSessionError('');
           return;
         }
 
@@ -71,12 +83,14 @@ export default function useAuthSession() {
       return;
     }
 
+    expiredSessionHandled.current = false;
     setCheckingSession(true);
     setSessionError('');
     setRetryCount((count) => count + 1);
   }, []);
 
   const continueWithoutSession = useCallback(() => {
+    expiredSessionHandled.current = false;
     clearAuthToken();
     setSessionError('');
     setUser(null);

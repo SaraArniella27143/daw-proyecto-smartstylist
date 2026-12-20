@@ -2,11 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ValidatesOutfitGarments;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
 class UpdateOutfitRequest extends FormRequest
 {
+    use ValidatesOutfitGarments;
+
     public function authorize(): bool
     {
         return true;
@@ -14,11 +17,11 @@ class UpdateOutfitRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        return array_merge([
             'name' => ['sometimes', 'required', 'string', 'max:120'],
             'description' => ['sometimes', 'nullable', 'string', 'max:255'],
             'user_id' => ['prohibited'],
-        ];
+        ], $this->outfitGarmentRules());
     }
 
     public function after(): array

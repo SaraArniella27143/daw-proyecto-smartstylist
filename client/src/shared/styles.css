@@ -1,0 +1,217 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.8px;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-plum);
+  color: #fffaf7;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -1px;
+}
+
+.eyebrow {
+  color: var(--color-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.65px;
+}
+
+.primary-button, .feature-button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-plum);
+  color: #fffaf7;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.primary-button:hover, .feature-button:hover {
+  transform: translateY(-1px);
+  background: #553b4b;
+}
+
+.primary-button:disabled {
+  cursor: wait;
+}
+
+.button-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: button-spinner-spin 700ms linear infinite;
+}
+
+@keyframes button-spinner-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.primary-button span, .feature-button span {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.toast-viewport {
+  position: fixed;
+  z-index: 20;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  width: min(420px, calc(100vw - 32px));
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid;
+  border-radius: 8px;
+  box-shadow: 0 8px 26px rgb(34 24 30 / 16%);
+  pointer-events: auto;
+}
+
+.toast p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.toast-success {
+  border-color: #b7d7c0;
+  background: #f0f8f2;
+  color: #285d3a;
+}
+
+.toast-error {
+  border-color: #e8bcb5;
+  background: #fff1ef;
+  color: #8c302c;
+}
+
+.toast button {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.toast button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.toast button:hover {
+  background: rgb(0 0 0 / 8%);
+}
+
+.toast-viewport:empty {
+  display: none;
+}
+
+.feature-button {
+  min-height: 39px;
+  margin-top: 17px;
+  padding: 0 14px;
+  border-radius: 5px;
+  background: #493944;
+  font-size: 10px;
+}
+
+.session-loading {
+  --session-background: var(--color-paper);
+  --session-foreground: var(--color-muted);
+  --session-spinner-track: rgb(103 75 92 / 20%);
+  --session-spinner-active: var(--color-plum);
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  align-content: center;
+  gap: 16px;
+  background: var(--session-background);
+  color: var(--session-foreground);
+  font-family: var(--font-display);
+  font-size: 19px;
+}
+
+.session-loading[data-theme='dark'] {
+  --session-background: #211e23;
+  --session-foreground: #c4b8b2;
+  --session-spinner-track: rgb(209 179 197 / 20%);
+  --session-spinner-active: #d1b3c5;
+}
+
+.session-loading-spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--session-spinner-track);
+  border-top-color: var(--session-spinner-active);
+  border-radius: 50%;
+  animation: session-loading-spin 750ms linear infinite;
+}
+
+@keyframes session-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-loading-spinner,
+  .button-spinner {
+    animation: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .toast-viewport {
+    top: 12px;
+    right: 12px;
+    width: calc(100vw - 24px);
+  }
+
+  .feature-button {
+    gap: 8px;
+    padding: 0 9px;
+    font-size: 8px;
+  }
+}

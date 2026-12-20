@@ -54,4 +54,18 @@ class AuthService
     {
         return Auth::guard('api');
     }
+
+    public function refresh(): array
+    {
+
+        $guard = auth('api');
+        $token = $guard->refresh();
+        $user = $guard->setToken($token)->user();
+
+        return [
+            'user' => $user,
+            'token' => $token,
+        ];
+    }
+
 }
